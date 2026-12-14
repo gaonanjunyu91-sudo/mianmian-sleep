@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1A2456"/>
+      <stop offset="55%" stop-color="#101738"/>
+      <stop offset="100%" stop-color="#090D22"/>
+    </linearGradient>
+    <linearGradient id="moon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFF0BA"/>
+      <stop offset="100%" stop-color="#F6B94D"/>
+    </linearGradient>
+    <linearGradient id="cat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#DDD6FE"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="46%" r="44%">
+      <stop offset="0%" stop-color="#FFD685" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#FFD685" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="240" r="220" fill="url(#glow)"/>
+  <!-- Stars -->
+  <circle cx="118" cy="116" r="6" fill="#FFE6A3" opacity="0.9"/>
+  <circle cx="404" cy="134" r="5" fill="#C4B5FD" opacity="0.85"/>
+  <circle cx="378" cy="96" r="3" fill="#FFF" opacity="0.7"/>
+  <circle cx="102" cy="212" r="3.5" fill="#FFF" opacity="0.6"/>
+  <path d="M148 92 L152 104 L164 108 L152 112 L148 124 L144 112 L132 108 L144 104 Z" fill="#FFE6A3"/>
+  <!-- Crescent Moon Cradle -->
+  <path d="M362 292 C338 370 250 412 174 382 C104 354 74 274 102 204 C118 164 148 134 186 118 C148 164 148 232 188 278 C230 326 302 332 362 292 Z" fill="url(#moon)"/>
+  <!-- Sleepy Kitten -->
+  <g transform="translate(262 246)">
+    <!-- Ears -->
+    <path d="M-54 -44 L-68 -92 L-22 -66 Z" fill="url(#cat)"/>
+    <path d="M54 -44 L68 -92 L22 -66 Z" fill="url(#cat)"/>
+    <path d="M-50 -52 L-58 -78 L-31 -63 Z" fill="#F9A8D4" opacity="0.7"/>
+    <path d="M50 -52 L58 -78 L31 -63 Z" fill="#F9A8D4" opacity="0.7"/>
+    <!-- Body & Head -->
+    <ellipse cx="0" cy="4" rx="74" ry="66" fill="url(#cat)"/>
+    <!-- Nightcap -->
+    <path d="M-40 -52 C-14 -106 46 -112 78 -72 C46 -64 26 -54 10 -46 Z" fill="#818CF8"/>
+    <circle cx="80" cy="-70" r="13" fill="#FFF0BA"/>
+    <!-- Closed sleepy eyes -->
+    <path d="M-36 0 Q-24 12 -12 0" fill="none" stroke="#312E81" stroke-width="7" stroke-linecap="round"/>
+    <path d="M12 0 Q24 12 36 0" fill="none" stroke="#312E81" stroke-width="7" stroke-linecap="round"/>
+    <!-- Blush -->
+    <ellipse cx="-42" cy="14" rx="11" ry="6" fill="#F9A8D4" opacity="0.65"/>
+    <ellipse cx="42" cy="14" rx="11" ry="6" fill="#F9A8D4" opacity="0.65"/>
+    <!-- Tiny smile -->
+    <path d="M-7 14 Q0 22 7 14" fill="none" stroke="#312E81" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <!-- Zzz -->
+  <text x="352" y="182" fill="#E9D5FF" font-family="system-ui, sans-serif" font-weight="700" font-size="38">Z</text>
+  <text x="382" y="150" fill="#FFE6A3" font-family="system-ui, sans-serif" font-weight="700" font-size="26">z</text>
+</svg>

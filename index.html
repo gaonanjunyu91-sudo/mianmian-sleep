@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B1026" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="眠眠" />
+  <meta name="description" content="每晚睡眠起始时间打卡与早睡陪伴养成 App，内置纯本地助眠白噪音、4-7-8呼吸、90分钟睡眠周期与睡眠日记洞察。" />
+  <title>眠眠 · 星夜早睡陪伴</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body data-phase="day">
+  <!-- Ambient Starfield Backdrop (for both mobile & desktop frame) -->
+  <div class="ambient-sky" aria-hidden="true">
+    <div class="nebula nebula-1"></div>
+    <div class="nebula nebula-2"></div>
+    <div class="star-layer star-layer-1"></div>
+    <div class="star-layer star-layer-2"></div>
+  </div>
+
+  <!-- App Shell (full-screen on mobile, sleek phone frame on desktop) -->
+  <div class="app-viewport">
+    <div class="phone-shell" id="app-shell">
+      <!-- Top Header -->
+      <header class="top-bar">
+        <div class="top-brand">
+          <div class="brand-moon" aria-hidden="true">🌙</div>
+          <div>
+            <h1 class="brand-title" id="header-greeting">晚上好</h1>
+            <p class="brand-sub" id="header-date">加载中...</p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button class="coin-pill" id="btn-open-wardrobe" title="小宠装扮与伙伴" aria-label="打开小宠装扮">
+            <span class="coin-icon">✨</span>
+            <span id="header-coins">0</span>
+          </button>
+          <button class="icon-btn" id="btn-cycle-preview" title="切换时段预览（体验睡前/熬夜催睡状态）" aria-label="切换时段预览">
+            <span id="preview-mode-icon">🕒</span>
+          </button>
+          <button class="icon-btn" id="btn-open-settings" title="设置与数据" aria-label="打开设置">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Demo Mode Indicator Banner (only visible when simulating bedtime/late-night time) -->
+      <div class="preview-banner hidden" id="preview-banner">
+        <span id="preview-banner-text">演示模式：模拟熬夜催睡</span>
+        <button class="text-btn-sm" id="btn-reset-preview">恢复真实时间</button>
+      </div>
+
+      <!-- Main Scrollable Content -->
+      <main class="main-scroll" id="main-scroll">
+
+        <!-- ==================== TAB 1: HOME (今夜打卡) ==================== -->
+        <section class="tab-panel active" id="tab-home" data-tab="home">
+          <!-- Overtime Urgent Nudge Card (dynamically shown when past target bedtime) -->
+          <div class="nudge-alert hidden" id="home-overtime-banner">
+            <div class="nudge-alert-left">
+              <span class="nudge-pulse-dot"></span>
+              <div>
+                <strong id="overtime-banner-title">已超过目标入睡时间</strong>
+                <p id="overtime-banner-sub">再不睡小宠要打瞌睡啦，点击查看劝睡建议</p>
+              </div>
+            </div>
+            <button class="chip-btn chip-warm" id="btn-open-nudge">劝睡</button>
+          </div>
+
+          <!-- Pet Companion Stage Card -->
+          <div class="glass-card pet-stage-card" id="pet-stage-card">
+            <div class="pet-stage-top">
+              <div class="pet-identity">
+                <span class="pet-level-badge" id="pet-level-badge">Lv.1</span>
+                <span class="pet-name" id="pet-name-display">眠眠</span>
+                <span class="pet-title-tag" id="pet-title-display">困困幼崽</span>
+              </div>
+              <button class="chip-btn chip-subtle" id="btn-pet-wardrobe-inline">装扮</button>
+            </div>
+
+            <!-- Speech Bubble -->
+            <div class="speech-bubble" id="pet-speech-bubble">
+              <span id="pet-speech-text">嗨～今晚也要一起按时进入梦乡哦！</span>
+            </div>
+
+            <!-- Interactive SVG Companion Stage -->
+            <div class="pet-canvas-wrap" id="pet-tap-zone" role="button" tabindex="0" aria-label="抚摸睡眠小宠物">
+              <div class="pet-float-layer" id="pet-float-layer" aria-hidden="true"></div>
+              <div class="pet-svg-mount" id="pet-svg-mount"></div>
+              <span class="pet-tap-hint">点我摸摸头</span>
+            </div>
+
+            <!-- Pet Stats Bars -->
+            <div class="pet-bars">
+              <div class="pet-bar-item">
+                <div class="pet-bar-label">
+                  <span>💛 元气值</span>
+                  <span id="pet-mood-value">85/100</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill fill-gold" id="pet-mood-bar" style="width: 85%"></div>
+                </div>
+              </div>
+              <div class="pet-bar-item">
+                <div class="pet-bar-label">
+                  <span>🌟 成长值</span>
+                  <span id="pet-xp-value">40/100 XP</span>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill fill-lavender" id="pet-xp-bar" style="width: 40%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bedtime Check-in Hero Card -->
+          <div class="glass-card checkin-card" id="checkin-card">
+            <div class="checkin-header">
+              <div>
+                <span class="eyebrow">今晚入睡目标</span>
+                <div class="target-time-row">
+                  <strong class="target-time-big" id="home-target-bedtime">23:00</strong>
+                  <button class="inline-edit-pill" id="btn-quick-edit-goal">修改</button>
+                </div>
+              </div>
+              <div class="live-clock-box">
+                <span class="eyebrow">当前时间</span>
+                <strong class="live-clock-text" id="home-live-clock">22:30</strong>
+              </div>
+            </div>
+
+            <!-- Countdown Progress Strip -->
+            <div class="countdown-box" id="home-countdown-box">
+              <div class="countdown-icon" id="home-countdown-icon">⏳</div>
+              <div class="countdown-copy">
+                <div class="countdown-main" id="home-countdown-main">距离目标还有 30 分钟</div>
+                <div class="countdown-sub" id="home-countdown-sub">预计睡满 8 小时将于明早 07:00 醒来</div>
+              </div>
+            </div>
+
+            <!-- Primary Sleep Check-In CTA -->
+            <button class="primary-sleep-btn" id="btn-start-sleep">
+              <span class="sleep-btn-glow" aria-hidden="true"></span>
+              <span class="sleep-btn-icon">🌙</span>
+              <span class="sleep-btn-text">
+                <strong id="btn-start-sleep-title">晚安，开始睡觉打卡</strong>
+                <small id="btn-start-sleep-sub">记录此刻入睡时间 · 奖励星光与成长值</small>
+              </span>
+            </button>
+
+            <div class="checkin-secondary-row">
+              <button class="ghost-action-btn" id="btn-manual-log">
+                <span>✍️</span> 补录 / 编辑记录
+              </button>
+              <button class="ghost-action-btn" id="btn-quick-soothe">
+                <span>🌧️</span> 听雨声助眠
+              </button>
+            </div>
+          </div>
+
+          <!-- Early-Sleep Streak & Weekly Orbs -->
+          <div class="glass-card streak-card">
+            <div class="card-head-row">
+              <div>
+                <h2 class="card-title">早睡连胜记录</h2>
+                <p class="card-sub" id="streak-subtitle">目标时间前 15 分钟内入睡即计入按时</p>
+              </div>
+              <div class="streak-badge-big">
+                <span>🔥</span>
+                <strong id="home-streak-count">0</strong>
+                <small>天</small>
+              </div>
+            </div>
+            <div class="week-orbs" id="home-week-orbs"></div>
+            <div class="streak-foot">
+              <span>历史最长连胜：<strong id="home-best-streak">0 天</strong></span>
+              <span>近7天按时率：<strong id="home-ontime-rate">0%</strong></span>
+            </div>
+          </div>
+
+          <!-- Pre-Sleep Wind-Down Ritual Checklist -->
+          <div class="glass-card ritual-card">
+            <div class="card-head-row">
+              <div>
+                <h2 class="card-title">睡前仪式清单</h2>
+                <p class="card-sub">完成小步骤，帮大脑温柔切换到休息模式</p>
+              </div>
+              <span class="ritual-progress-pill" id="ritual-progress-pill">0/5</span>
+            </div>
+            <ul class="ritual-list" id="ritual-list"></ul>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 2: SOOTHE (助眠舱) ==================== -->
+        <section class="tab-panel" id="tab-soothe" data-tab="soothe">
+          <div class="section-intro">
+            <h2 class="page-title">星夜助眠舱</h2>
+            <p class="page-sub">纯本地实时合成自然白噪音 + 呼吸放松引导，断网也能安心使用</p>
+          </div>
+
+          <!-- 4-7-8 Breathing Guide Card -->
+          <div class="glass-card breath-card">
+            <div class="card-head-row">
+              <div>
+                <h3 class="card-title">呼吸引导放松</h3>
+                <p class="card-sub" id="breath-mode-desc">4-7-8 助眠呼吸法：降低心率，2 分钟平复思绪</p>
+              </div>
+              <div class="segmented-mini" id="breath-mode-switch">
+                <button class="seg-mini-btn active" data-breath-mode="478">4-7-8</button>
+                <button class="seg-mini-btn" data-breath-mode="box">4-4-4-4</button>
+              </div>
+            </div>
+
+            <div class="breath-stage">
+              <div class="breath-rings" id="breath-orb-wrap">
+                <div class="breath-ring ring-outer"></div>
+                <div class="breath-ring ring-mid"></div>
+                <div class="breath-orb" id="breath-orb">
+                  <span class="breath-phase-text" id="breath-phase-label">准备放松</span>
+                  <strong class="breath-timer-num" id="breath-countdown">4</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="breath-controls">
+              <div class="breath-stats">
+                <span>已完成轮次：<strong id="breath-cycles">0</strong> 轮</span>
+                <label class="inline-toggle">
+                  <input type="checkbox" id="breath-chime-toggle" checked />
+                  <span>轻柔提示音</span>
+                </label>
+              </div>
+              <button class="pill-primary-btn" id="btn-breath-toggle">开始呼吸引导</button>
+            </div>
+          </div>
+
+          <!-- White Noise Mixer Card -->
+          <div class="glass-card mixer-card">
+            <div class="card-head-row">
+              <div>
+                <h3 class="card-title">自然白噪音混音台</h3>
+                <p class="card-sub">可同时叠加多种声音，自由调节比例</p>
+              </div>
+              <button class="chip-btn chip-subtle" id="btn-audio-stop-all">全部停止</button>
+            </div>
+
+            <!-- 1-Tap Sound Presets -->
+            <div class="preset-chips" id="sound-presets">
+              <button class="preset-chip" data-preset="rainy-fire">🌧️ 雨夜壁炉</button>
+              <button class="preset-chip" data-preset="ocean-breeze">🌊 海边微风</button>
+              <button class="preset-chip" data-preset="forest-night">🌲 静谧夏夜</button>
+              <button class="preset-chip" data-preset="deep-zen">🔔 深度颂钵</button>
+            </div>
+
+            <!-- Sound Tracks Grid -->
+            <div class="sound-tracks" id="sound-tracks"></div>
+
+            <!-- Sleep Audio Timer -->
+            <div class="audio-timer-row">
+              <div class="audio-timer-label">
+                <span>⏱️ 定时渐弱关闭</span>
+                <strong id="audio-timer-display">未开启</strong>
+              </div>
+              <div class="timer-chips" id="audio-timer-chips">
+                <button class="timer-chip" data-mins="0">关闭</button>
+                <button class="timer-chip" data-mins="15">15分</button>
+                <button class="timer-chip" data-mins="30">30分</button>
+                <button class="timer-chip" data-mins="45">45分</button>
+                <button class="timer-chip" data-mins="60">60分</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 3: CYCLES (睡眠周期) ==================== -->
+        <section class="tab-panel" id="tab-cycles" data-tab="cycles">
+          <div class="section-intro">
+            <h2 class="page-title">90 分钟睡眠周期</h2>
+            <p class="page-sub">在完整周期结束的浅睡期醒来，告别起床气与昏沉感</p>
+          </div>
+
+          <!-- Bidirectional Cycle Calculator -->
+          <div class="glass-card cycle-calc-card">
+            <div class="segmented-control" id="cycle-mode-switch">
+              <button class="seg-btn active" data-mode="wake-for-bed">我要在几点起床</button>
+              <button class="seg-btn" data-mode="bed-for-wake">如果我此刻/几点睡</button>
+            </div>
+
+            <div class="cycle-input-row">
+              <div class="cycle-time-field">
+                <label for="cycle-time-input" id="cycle-input-label">明天计划起床时间</label>
+                <div class="time-input-group">
+                  <input type="time" id="cycle-time-input" value="07:00" />
+                  <button class="chip-btn chip-subtle hidden" id="btn-cycle-now">设为现在</button>
+                </div>
+              </div>
+              <div class="cycle-latency-field">
+                <label for="cycle-latency-select">预计入睡耗时</label>
+                <select id="cycle-latency-select">
+                  <option value="10">10 分钟</option>
+                  <option value="15" selected>15 分钟（推荐）</option>
+                  <option value="20">20 分钟</option>
+                  <option value="30">30 分钟</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="cycle-results-grid" id="cycle-results-grid"></div>
+          </div>
+
+          <!-- Visual Hypnogram Diagram -->
+          <div class="glass-card hypnogram-card">
+            <div class="card-head-row">
+              <div>
+                <h3 class="card-title">睡眠周期结构示意图</h3>
+                <p class="card-sub">每 90 分钟完成一次 浅睡 → 深睡 → REM 梦境循环</p>
+              </div>
+            </div>
+            <div class="chart-wrap" id="chart-hypnogram"></div>
+            <div class="hypno-legend">
+              <span><i class="dot dot-mint"></i> 最佳唤醒点</span>
+              <span><i class="dot dot-lavender"></i> 浅睡 / REM</span>
+              <span><i class="dot dot-indigo"></i> 深度修复睡眠</span>
+            </div>
+          </div>
+
+          <!-- Smart Personalized Insights -->
+          <div class="glass-card smart-advice-card">
+            <div class="card-head-row">
+              <div>
+                <h3 class="card-title">专属睡眠诊断建议</h3>
+                <p class="card-sub">根据你近期的真实入睡打卡自动分析</p>
+              </div>
+            </div>
+            <div class="advice-list" id="smart-advice-list"></div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 4: DIARY & INSIGHTS (日记洞察) ==================== -->
+        <section class="tab-panel" id="tab-diary" data-tab="diary">
+          <div class="section-intro section-intro-row">
+            <div>
+              <h2 class="page-title">睡眠日记与洞察</h2>
+              <p class="page-sub" id="diary-range-summary">追踪你的早睡趋势与习惯影响</p>
+            </div>
+            <button class="chip-btn chip-warm" id="btn-diary-add-log">+ 补录</button>
+          </div>
+
+          <!-- Range Selector -->
+          <div class="segmented-control compact" id="stats-range-switch">
+            <button class="seg-btn active" data-days="7">近 7 天</button>
+            <button class="seg-btn" data-days="14">近 14 天</button>
+            <button class="seg-btn" data-days="30">近 30 天</button>
+          </div>
+
+          <!-- KPI Summary Grid -->
+          <div class="kpi-grid">
+            <div class="glass-card kpi-card">
+              <span class="kpi-label">平均入睡</span>
+              <strong class="kpi-value" id="kpi-avg-bed">--:--</strong>
+              <span class="kpi-note" id="kpi-bed-diff">目标 23:00</span>
+            </div>
+            <div class="glass-card kpi-card">
+              <span class="kpi-label">平均时长</span>
+              <strong class="kpi-value" id="kpi-avg-dur">--h</strong>
+              <span class="kpi-note" id="kpi-sleep-debt">睡眠债平衡</span>
+            </div>
+            <div class="glass-card kpi-card">
+              <span class="kpi-label">综合评分</span>
+              <strong class="kpi-value kpi-accent" id="kpi-avg-score">--</strong>
+              <span class="kpi-note" id="kpi-score-grade">规律稳步提升</span>
+            </div>
+            <div class="glass-card kpi-card">
+              <span class="kpi-label">按时早睡率</span>
+              <strong class="kpi-value kpi-mint" id="kpi-ontime-pct">--%</strong>
+              <span class="kpi-note" id="kpi-ontime-count">0/0 晚达标</span>
+            </div>
+          </div>
+
+          <!-- Bedtime Trend Chart -->
+          <div class="glass-card chart-card">
+            <div class="card-head-row">
+              <div>
+                <h3 class="card-title">入睡时间趋势</h3>
+                <p class="card-sub">虚线为你的目标入睡时间，越靠上代表睡得越早</p>
+              </div>
+            </div>
+            <div class="chart-wrap" id="chart-bedtime-trend"></div>
+          </div>
+
+          <!-- Sleep Duration Bar Chart -->
+          <div class="glass-card chart-card">
+            <div class="card-head-row">
+              <div>
+                <h3 class="card-title">每日睡眠时长</h3>
+                <p class="card-sub">浅绿虚线为目标睡眠时长，点击柱条查看详情</p>
+              </div>
+            </div>
+            <div class="chart-wrap" id="chart-duration-bars"></div>
+          </div>
+
+          <!-- Habit Tag Correlation Insights -->
+          <div class="glass-card habit-impact-card">
+            <div class="card-head-row">
+              <div>
+                <h3 class="card-title">睡前习惯影响分析</h3>
+                <p class="card-sub">对比不同睡前标签对应的睡眠评分差异</p>
+              </div>
+            </div>
+            <div class="impact-list" id="habit-impact-list"></div>
+          </div>
+
+          <!-- Monthly Calendar Heatmap -->
+          <div class="glass-card calendar-card">
+            <div class="card-head-row">
+              <button class="icon-btn-sm" id="btn-cal-prev" aria-label="上个月">‹</button>
+              <h3 class="card-title" id="calendar-month-label">2026年12月</h3>
+              <button class="icon-btn-sm" id="btn-cal-next" aria-label="下个月">›</button>
+            </div>
+            <div class="calendar-weekdays">
+              <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+            </div>
+            <div class="calendar-grid" id="calendar-grid"></div>
+            <div class="calendar-legend">
+              <span><i class="cal-dot early"></i>早睡/准时</span>
+              <span><i class="cal-dot slight"></i>稍晚(&le;45分)</span>
+              <span><i class="cal-dot late"></i>熬夜(&gt;45分)</span>
+            </div>
+          </div>
+
+          <!-- Recent Sleep Diary Logs -->
+          <div class="glass-card logs-card">
+            <div class="card-head-row">
+              <div>
+                <h3 class="card-title">睡眠日记记录</h3>
+                <p class="card-sub">点击任意记录可编辑或补充梦境笔记</p>
+              </div>
+            </div>
+            <div class="logs-list" id="diary-logs-list"></div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- Floating Persistent Audio Mini Bar (visible whenever white noise is active) -->
+      <div class="mini-audio-bar hidden" id="mini-audio-bar">
+        <div class="mini-audio-info" id="mini-audio-jump">
+          <span class="audio-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+          <div>
+            <strong id="mini-audio-title">助眠白噪音播放中</strong>
+            <small id="mini-audio-timer-sub">点击进入混音台</small>
+          </div>
+        </div>
+        <button class="mini-audio-btn" id="btn-mini-audio-toggle" aria-label="暂停或恢复白噪音">⏸</button>
+      </div>
+
+      <!-- Bottom Navigation Tab Bar -->
+      <nav class="bottom-nav" aria-label="主导航">
+        <button class="nav-item active" data-target="home">
+          <span class="nav-icon">🌙</span>
+          <span class="nav-label">今夜</span>
+        </button>
+        <button class="nav-item" data-target="soothe">
+          <span class="nav-icon">🎧</span>
+          <span class="nav-label">助眠</span>
+        </button>
+        <button class="nav-item" data-target="cycles">
+          <span class="nav-icon">🌀</span>
+          <span class="nav-label">周期</span>
+        </button>
+        <button class="nav-item" data-target="diary">
+          <span class="nav-icon">📊</span>
+          <span class="nav-label">洞察</span>
+        </button>
+      </nav>
+
+      <!-- ==================== IMMERSIVE SLEEPING MODE OVERLAY ==================== -->
+      <div class="sleep-overlay hidden" id="sleep-overlay" aria-modal="true" role="dialog">
+        <div class="sleep-overlay-stars" aria-hidden="true"></div>
+        <div class="sleep-overlay-top">
+          <span class="sleep-status-pill">🌙 正在安睡守护中</span>
+          <button class="text-btn-dim" id="btn-cancel-sleep-session">误触取消</button>
+        </div>
+
+        <div class="sleep-overlay-center">
+          <div class="sleep-pet-wrap" id="sleep-overlay-pet"></div>
+          <p class="sleep-overlay-quote" id="sleep-overlay-quote">嘘……世界安静了，晚安好梦</p>
+          <div class="sleep-live-duration" id="sleep-live-duration">00:00:00</div>
+          <div class="sleep-meta-pills">
+            <span>入睡：<strong id="sleep-started-at">22:55</strong></span>
+            <span>目标醒来：<strong id="sleep-wake-target">07:00</strong></span>
+          </div>
+          <div class="sleep-punctuality-tag" id="sleep-punctuality-tag">✨ 比目标提前 5 分钟入睡！</div>
+        </div>
+
+        <div class="sleep-overlay-tools">
+          <button class="sleep-tool-chip" id="btn-sleep-toggle-rain">🌧️ 轻雨白噪音</button>
+          <button class="sleep-tool-chip" id="btn-sleep-open-soothe">🎛️ 调音台</button>
+        </div>
+
+        <div class="sleep-overlay-bottom">
+          <button class="wake-hold-btn" id="btn-wake-hold">
+            <svg class="wake-progress-svg" viewBox="0 0 260 64" preserveAspectRatio="none">
+              <rect class="wake-progress-rect" id="wake-progress-rect" x="2" y="2" width="256" height="60" rx="30"></rect>
+            </svg>
+            <span class="wake-btn-label" id="wake-btn-label">☀️ 长按 1 秒起床打卡</span>
+          </button>
+          <p class="sleep-wake-hint">防误触设计：按住不放即可结束睡眠并记录今日状态</p>
+        </div>
+      </div>
+
+      <!-- ==================== BOTTOM SHEET: MORNING / MANUAL LOG ==================== -->
+      <div class="sheet-backdrop hidden" id="sheet-log-backdrop">
+        <div class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-log-title">
+          <div class="sheet-handle"></div>
+          <div class="sheet-header">
+            <h3 id="sheet-log-title">早安！记录昨晚睡眠</h3>
+            <button class="icon-btn-sm" data-close-sheet="sheet-log-backdrop" aria-label="关闭">✕</button>
+          </div>
+          <form id="sleep-log-form" class="sheet-body">
+            <input type="hidden" id="log-edit-id" value="" />
+            <div class="form-row-3">
+              <div class="form-field">
+                <label for="log-date">归属夜晚日期</label>
+                <input type="date" id="log-date" required />
+              </div>
+              <div class="form-field">
+                <label for="log-bedtime">入睡时间</label>
+                <input type="time" id="log-bedtime" required />
+              </div>
+              <div class="form-field">
+                <label for="log-waketime">起床时间</label>
+                <input type="time" id="log-waketime" required />
+              </div>
+            </div>
+
+            <!-- Live Computed Preview Pill -->
+            <div class="log-preview-strip" id="log-preview-strip">
+              <span>时长 <strong id="log-preview-dur">8.0h</strong></span>
+              <span>状态 <strong id="log-preview-status">准时早睡</strong></span>
+              <span>预估评分 <strong id="log-preview-score">92分</strong></span>
+            </div>
+
+            <div class="form-field">
+              <label>睡眠体感质量</label>
+              <div class="star-rating" id="log-quality-stars">
+                <button type="button" class="star-btn" data-val="1">★</button>
+                <button type="button" class="star-btn" data-val="2">★</button>
+                <button type="button" class="star-btn" data-val="3">★</button>
+                <button type="button" class="star-btn active" data-val="4">★</button>
+                <button type="button" class="star-btn" data-val="5">★</button>
+                <span class="star-desc" id="log-quality-desc">睡得不错</span>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label>醒来情绪</label>
+              <div class="mood-chips" id="log-mood-chips"></div>
+            </div>
+
+            <div class="form-field">
+              <label>睡前行为标签（可多选，用于习惯影响分析）</label>
+              <div class="tag-chips" id="log-tag-chips"></div>
+            </div>
+
+            <div class="form-field">
+              <label for="log-note">睡眠日记 / 梦境随记（选填）</label>
+              <textarea id="log-note" rows="2" placeholder="记一句昨晚的感受、好梦或熬夜原因..."></textarea>
+            </div>
+
+            <div class="sheet-footer-actions">
+              <button type="button" class="danger-ghost-btn hidden" id="btn-delete-log">删除记录</button>
+              <button type="submit" class="pill-primary-btn full-width" id="btn-save-log">保存睡眠打卡 ✨</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- ==================== BOTTOM SHEET: PET WARDROBE & COMPANION ==================== -->
+      <div class="sheet-backdrop hidden" id="sheet-wardrobe-backdrop">
+        <div class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-wardrobe-title">
+          <div class="sheet-handle"></div>
+          <div class="sheet-header">
+            <div>
+              <h3 id="sheet-wardrobe-title">睡眠小宠与装扮</h3>
+              <p class="sheet-sub">早睡打卡可赚取 ✨ 星光币，解锁可爱配饰</p>
+            </div>
+            <button class="icon-btn-sm" data-close-sheet="sheet-wardrobe-backdrop" aria-label="关闭">✕</button>
+          </div>
+          <div class="sheet-body">
+            <div class="wardrobe-balance-bar">
+              <span>当前星光币</span>
+              <strong id="wardrobe-coins-display">✨ 0</strong>
+            </div>
+
+            <div class="form-field">
+              <label for="pet-name-input">给小宠起个名字</label>
+              <div class="inline-input-btn">
+                <input type="text" id="pet-name-input" maxlength="10" placeholder="输入名字，如 眠眠" />
+                <button type="button" class="chip-btn chip-warm" id="btn-save-pet-name">保存</button>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label>选择睡眠陪伴伙伴</label>
+              <div class="species-grid" id="pet-species-grid"></div>
+            </div>
+
+            <div class="form-field">
+              <label>星光小屋配饰（点击解锁或佩戴）</label>
+              <div class="accessories-grid" id="pet-accessories-grid"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== MODAL: LATE-NIGHT PROCRASTINATION NUDGE ==================== -->
+      <div class="sheet-backdrop hidden" id="modal-nudge-backdrop">
+        <div class="center-modal" role="dialog" aria-modal="true">
+          <div class="nudge-pet-mount" id="nudge-pet-mount"></div>
+          <span class="nudge-tag" id="nudge-overtime-pill">已超时 30 分钟</span>
+          <h3 class="nudge-title" id="nudge-modal-title">再刷手机我就要困晕啦 🥺</h3>
+          <p class="nudge-body" id="nudge-modal-body">手机里的视频明天依然在，但今晚错过的深度睡眠和好气色可补不回来哦。让我陪你一起关灯睡觉好不好？</p>
+          <div class="nudge-actions">
+            <button class="pill-primary-btn full-width" id="btn-nudge-sleep-now">✦ 好啦，马上开始睡觉</button>
+            <button class="secondary-modal-btn full-width" id="btn-nudge-breathe">🫧 先做 2 分钟呼吸放空</button>
+            <button class="text-btn-dim" id="btn-nudge-snooze">再给我 10 分钟收尾（仅提醒一次）</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== BOTTOM SHEET: SETTINGS & DATA ==================== -->
+      <div class="sheet-backdrop hidden" id="sheet-settings-backdrop">
+        <div class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-settings-title">
+          <div class="sheet-handle"></div>
+          <div class="sheet-header">
+            <h3 id="sheet-settings-title">目标设置与数据管理</h3>
+            <button class="icon-btn-sm" data-close-sheet="sheet-settings-backdrop" aria-label="关闭">✕</button>
+          </div>
+          <div class="sheet-body">
+            <div class="settings-section">
+              <h4 class="settings-group-title">作息目标</h4>
+              <div class="form-row-2">
+                <div class="form-field">
+                  <label for="set-bedtime">每晚目标入睡</label>
+                  <input type="time" id="set-bedtime" value="23:00" />
+                </div>
+                <div class="form-field">
+                  <label for="set-waketime">目标起床时间</label>
+                  <input type="time" id="set-waketime" value="07:00" />
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-field">
+                  <label for="set-duration">目标睡眠时长</label>
+                  <select id="set-duration">
+                    <option value="7">7.0 小时</option>
+                    <option value="7.5">7.5 小时（5个周期）</option>
+                    <option value="8" selected>8.0 小时</option>
+                    <option value="8.5">8.5 小时</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="set-remind-lead">睡前准备提醒</label>
+                  <select id="set-remind-lead">
+                    <option value="15">提前 15 分钟</option>
+                    <option value="30" selected>提前 30 分钟</option>
+                    <option value="45">提前 45 分钟</option>
+                    <option value="60">提前 60 分钟</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-section">
+              <h4 class="settings-group-title">提醒与交互</h4>
+              <div class="setting-toggle-row">
+                <div>
+                  <strong>浏览器睡前通知提醒</strong>
+                  <small id="notif-status-text">到达睡前准备或超过目标时间时弹窗通知</small>
+                </div>
+                <button class="chip-btn chip-subtle" id="btn-request-notif">开启</button>
+              </div>
+              <div class="setting-toggle-row">
+                <div>
+                  <strong>交互轻柔音效</strong>
+                  <small>摸摸小宠、完成仪式、打卡时的柔和提示音</small>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="set-sfx-enabled" checked />
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="settings-section">
+              <h4 class="settings-group-title">时段体验模拟器（随时预览小宠状态）</h4>
+              <div class="segmented-control compact" id="preview-time-switch">
+                <button class="seg-btn active" data-preview="real">真实时间</button>
+                <button class="seg-btn" data-preview="winddown">睡前准备</button>
+                <button class="seg-btn" data-preview="overtime">熬夜催睡</button>
+              </div>
+            </div>
+
+            <div class="settings-section">
+              <h4 class="settings-group-title">数据备份与管理</h4>
+              <div class="data-actions-grid">
+                <button class="secondary-modal-btn" id="btn-export-csv">📄 导出 CSV 表格</button>
+                <button class="secondary-modal-btn" id="btn-export-json">💾 备份 JSON 数据</button>
+                <label class="secondary-modal-btn file-btn-label">
+                  📥 导入 JSON 恢复
+                  <input type="file" id="input-import-json" accept="application/json" hidden />
+                </label>
+                <button class="secondary-modal-btn" id="btn-load-demo">✨ 重载示例数据</button>
+              </div>
+              <button class="danger-ghost-btn full-width" id="btn-clear-all-data">清空全部数据，从零开始记录</button>
+            </div>
+
+            <div class="settings-section pwa-tip-box">
+              <strong>📱 安装到手机主屏幕</strong>
+              <p>iPhone Safari：点击底部「分享」→「添加到主屏幕」<br/>Android Chrome：点击右上角菜单 →「安装应用 / 添加到主屏幕」</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toast Feedback Banner -->
+      <div class="toast-container" id="toast-container" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <!-- Scripts (pure ES modules / zero external dependencies) -->
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
